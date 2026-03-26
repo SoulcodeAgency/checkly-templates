@@ -7,24 +7,30 @@
 
 LLB uses both Checkly and updown.io for monitoring. The question arose whether Checkly should fully replace updown.io for uptime monitoring or whether both tools should coexist.
 
-### Checkly plan constraints (Prepaid)
+### Checkly plan constraints (Legacy Prepaid — annual)
 
-| Check type | Quota | Min frequency | Purpose |
-|---|---|---|---|
-| Uptime monitors (UrlMonitor, TcpMonitor, DnsMonitor, IcmpMonitor) | **15** | 5 min | Simple URL/protocol checks |
-| API checks (ApiCheck) | 500 | 10 sec | HTTP checks with assertions, scripts, auth |
-| Browser checks (BrowserCheck) | 250 | 1 min | Playwright-based UI checks |
+> **Note:** This is a legacy plan no longer available for new subscriptions.
+> Checkly shows: "Your current plan is no longer available." Quotas below
+> reflect the actual account usage dashboard (billing period Mar 2026 – Mar 2027).
 
-The 15-monitor uptime limit is the hard constraint. Each UrlMonitor per environment (production, staging) counts separately. With multiple URLs and environments, this quota is consumed quickly.
+| Check type | Quota | Billing model | Min frequency | Purpose |
+|---|---|---|---|---|
+| Uptime monitors (UrlMonitor, TcpMonitor, DnsMonitor, IcmpMonitor) | **15 slots** | Slot-based (number of monitors) | 5 min | Simple URL/protocol checks |
+| API check runs (ApiCheck) | **120,000/year** | Run-based (executions) | 10 sec | HTTP checks with assertions, scripts, auth |
+| Browser check runs (BrowserCheck) | **120,000/year** | Run-based (executions) | 1 min | Playwright-based UI checks |
 
-**Important:** Uptime monitors are slot-based, not run-based. Once a UrlMonitor occupies a slot, its frequency (e.g. EVERY_5M) does **not** consume API or browser check runs. Only the number of slots matters — frequency can be set freely without quota impact.
+**Uptime monitors** are slot-based: each UrlMonitor occupies one of the 15 available slots regardless of how often it runs. Frequency does **not** consume API or browser check runs — only the number of slots matters.
+
+**API and browser checks** are run-based: every execution (scheduled or on-demand via `npx checkly test`) counts against the annual quota. Frequency and number of locations are multipliers — e.g. EVERY_5M from 2 locations = ~210K runs/year, which would exceed the 120K quota.
+
+The 15-monitor uptime limit is the hard constraint for uptime. Each UrlMonitor per environment (production, staging) counts as a separate slot. With multiple URLs and environments, this quota is consumed quickly (currently 12/15 used).
 
 ### Options evaluated
 
 | Option | Verdict |
 |---|---|
 | Replace updown.io with Checkly UrlMonitors | Hits the 15-monitor limit fast with multiple URLs × environments |
-| Replace updown.io with Checkly ApiChecks | 500 quota gives headroom, but ApiChecks are heavier (Node.js runtime) and overkill for simple uptime pings |
+| Replace updown.io with Checkly ApiChecks | 120K run quota gives headroom, but ApiChecks are heavier (Node.js runtime) and overkill for simple uptime pings |
 | Keep updown.io for uptime, Checkly for everything else | Recommended — each tool used for its strength |
 | Upgrade Checkly plan for more uptime monitors | Adds cost for a problem already solved by updown.io |
 
