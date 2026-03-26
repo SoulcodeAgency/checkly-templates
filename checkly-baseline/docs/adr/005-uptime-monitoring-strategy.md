@@ -7,17 +7,31 @@
 
 LLB uses both Checkly and updown.io for monitoring. The question arose whether Checkly should fully replace updown.io for uptime monitoring or whether both tools should coexist.
 
-### Checkly plan constraints (Legacy Prepaid — annual)
+### Checkly plan constraints (Legacy Prepaid — $498/year)
 
 > **Note:** This is a legacy plan no longer available for new subscriptions.
-> Checkly shows: "Your current plan is no longer available." Quotas below
-> reflect the actual account usage dashboard (billing period Mar 2026 – Mar 2027).
+> Checkly shows: "Your current plan is no longer available."
+> Billing period: Mar 2026 – Mar 2027.
 
-| Check type | Quota | Billing model | Min frequency | Purpose |
-|---|---|---|---|---|
-| Uptime monitors (UrlMonitor, TcpMonitor, DnsMonitor, IcmpMonitor) | **15 slots** | Slot-based (number of monitors) | 5 min | Simple URL/protocol checks |
-| API check runs (ApiCheck) | **120,000/year** | Run-based (executions) | 10 sec | HTTP checks with assertions, scripts, auth |
-| Browser check runs (BrowserCheck) | **120,000/year** | Run-based (executions) | 1 min | Playwright-based UI checks |
+The plan has two types of limits: **definition limits** (how many checks you can create) and **run limits** (how many times they can execute per year).
+
+**Definition limits** (from `npx checkly account plan`):
+
+| Check type | Max definitions | Min frequency | Purpose |
+|---|---|---|---|
+| Uptime monitors (UrlMonitor, TcpMonitor, DnsMonitor, IcmpMonitor) | **15** | 5 min | Simple URL/protocol checks |
+| API checks (ApiCheck) | **500** | 10 sec | HTTP checks with assertions, scripts, auth |
+| Browser checks (BrowserCheck) | **250** | 1 min | Playwright-based UI checks |
+| Multistep checks | **500** | — | Multi-step API flows |
+| Playwright check suites | **250** | — | Full Playwright test suites |
+
+**Run limits** (from usage dashboard):
+
+| Check type | Annual run quota | Billing model |
+|---|---|---|
+| Uptime monitors | Unlimited (slot-based) | Slot-based — frequency has no quota impact |
+| API check runs | **120,000/year** | Run-based — every execution counts |
+| Browser check runs | **120,000/year** | Run-based — every execution counts |
 
 **Uptime monitors** are slot-based: each UrlMonitor occupies one of the 15 available slots regardless of how often it runs. Frequency does **not** consume API or browser check runs — only the number of slots matters.
 
