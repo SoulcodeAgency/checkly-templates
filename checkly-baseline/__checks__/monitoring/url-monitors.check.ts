@@ -35,7 +35,7 @@ new UrlMonitor(`primary-url-monitor-${env}`, {
 // sitemapPaths.forEach((urlPath) => {
 //   const slug = urlPath.replace(/\//g, '-').replace(/^-+|-+$/g, '') || 'root'
 //
-//   new UrlMonitor(`url-monitor-${slug}`, {
+//   new UrlMonitor(`url-monitor-${slug}-${env}`, {
 //     name: `${slug.replace(/-/g, ' ')} URL Monitor`,
 //     activated: true,
 //     group: monitoringGroup,

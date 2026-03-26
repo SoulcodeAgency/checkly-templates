@@ -1,4 +1,4 @@
-# ADR-001: Deployment Check Frequency Set to EVERY_24H
+# ADR-006: Deployment Check Frequency Set to EVERY_24H
 
 ## Status
 

@@ -5,7 +5,9 @@ import { deploymentGroup } from '../utils/check-groups.check'
 // Uses handlebar syntax {{VAR}} for runtime environment variable resolution.
 // See https://www.checklyhq.com/docs/api-checks/
 
-new ApiCheck('api-health-check', {
+const env = (process.env.CHECKLY_ENVIRONMENT || 'production').toLowerCase()
+
+new ApiCheck(`api-health-check-${env}`, {
   name: 'API Health Check',
   group: deploymentGroup,
   degradedResponseTime: 5000,
