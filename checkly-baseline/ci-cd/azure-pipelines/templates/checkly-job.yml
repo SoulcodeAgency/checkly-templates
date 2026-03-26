@@ -1,0 +1,127 @@
+# Checkly Azure DevOps Pipeline Template
+#
+# Usage in your pipeline:
+#
+#   stages:
+#     - stage: ChecklyMonitoring
+#       dependsOn: Deploy
+#       jobs:
+#         - template: checkly/ci-cd/azure-pipelines/templates/checkly-job.yml
+#           parameters:
+#             environment: 'Production'
+#             environmentUrl: 'https://www.example.com'
+#             checkType: 'deployment'
+#             deployChecks: true
+
+parameters:
+  - name: environment
+    type: string
+    default: 'Staging'
+  - name: environmentUrl
+    type: string
+  - name: checkType
+    type: string
+    default: 'all'
+    values:
+      - deployment
+      - monitoring
+      - all
+  - name: checklyWorkingDirectory
+    type: string
+    default: 'checkly'
+  - name: nodeVersion
+    type: string
+    default: '20.10.0'
+  - name: record
+    type: boolean
+    default: true
+  - name: deployChecks
+    type: boolean
+    default: false
+
+jobs:
+  - job: ChecklyTest
+    displayName: 'Checkly - Test & Deploy Checks'
+    variables:
+      - group: checkly-secrets  # Must contain CHECKLY_API_KEY and CHECKLY_ACCOUNT_ID
+    steps:
+      - checkout: self
+        fetchDepth: 0
+
+      - task: NodeTool@0
+        displayName: 'Use Node.js ${{ parameters.nodeVersion }}'
+        inputs:
+          versionSpec: '${{ parameters.nodeVersion }}'
+
+      - script: npm ci
+        displayName: 'Install dependencies'
+        workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+
+      # Run checks with --record (results visible in Checkly dashboard)
+      - ${{ if and(ne(parameters.checkType, 'all'), eq(parameters.record, true)) }}:
+          - script: npx checkly test --tags ${{ parameters.checkType }} -e ENVIRONMENT_URL=${{ parameters.environmentUrl }} --record --verbose
+            displayName: 'Run Checkly checks (--tags ${{ parameters.checkType }}, recorded)'
+            workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+            env:
+              CHECKLY_API_KEY: $(CHECKLY_API_KEY)
+              CHECKLY_ACCOUNT_ID: $(CHECKLY_ACCOUNT_ID)
+              ENVIRONMENT_URL: ${{ parameters.environmentUrl }}
+              CHECKLY_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_TEST_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_REPO_BRANCH: $(Build.SourceBranchName)
+              CHECKLY_REPO_SHA: $(Build.SourceVersion)
+              CHECKLY_REPO_COMMIT_OWNER: $(Build.RequestedFor)
+              CHECKLY_REPO_COMMIT_MESSAGE: $(Build.SourceVersionMessage)
+      - ${{ if and(eq(parameters.checkType, 'all'), eq(parameters.record, true)) }}:
+          - script: npx checkly test -e ENVIRONMENT_URL=${{ parameters.environmentUrl }} --record --verbose
+            displayName: 'Run Checkly checks (all, recorded)'
+            workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+            env:
+              CHECKLY_API_KEY: $(CHECKLY_API_KEY)
+              CHECKLY_ACCOUNT_ID: $(CHECKLY_ACCOUNT_ID)
+              ENVIRONMENT_URL: ${{ parameters.environmentUrl }}
+              CHECKLY_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_TEST_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_REPO_BRANCH: $(Build.SourceBranchName)
+              CHECKLY_REPO_SHA: $(Build.SourceVersion)
+              CHECKLY_REPO_COMMIT_OWNER: $(Build.RequestedFor)
+              CHECKLY_REPO_COMMIT_MESSAGE: $(Build.SourceVersionMessage)
+      # Run checks without --record (results stay in pipeline only)
+      - ${{ if and(ne(parameters.checkType, 'all'), ne(parameters.record, true)) }}:
+          - script: npx checkly test --tags ${{ parameters.checkType }} -e ENVIRONMENT_URL=${{ parameters.environmentUrl }} --verbose
+            displayName: 'Run Checkly checks (--tags ${{ parameters.checkType }})'
+            workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+            env:
+              CHECKLY_API_KEY: $(CHECKLY_API_KEY)
+              CHECKLY_ACCOUNT_ID: $(CHECKLY_ACCOUNT_ID)
+              ENVIRONMENT_URL: ${{ parameters.environmentUrl }}
+              CHECKLY_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_TEST_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_REPO_BRANCH: $(Build.SourceBranchName)
+              CHECKLY_REPO_SHA: $(Build.SourceVersion)
+              CHECKLY_REPO_COMMIT_OWNER: $(Build.RequestedFor)
+              CHECKLY_REPO_COMMIT_MESSAGE: $(Build.SourceVersionMessage)
+      - ${{ if and(eq(parameters.checkType, 'all'), ne(parameters.record, true)) }}:
+          - script: npx checkly test -e ENVIRONMENT_URL=${{ parameters.environmentUrl }} --verbose
+            displayName: 'Run Checkly checks (all)'
+            workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+            env:
+              CHECKLY_API_KEY: $(CHECKLY_API_KEY)
+              CHECKLY_ACCOUNT_ID: $(CHECKLY_ACCOUNT_ID)
+              ENVIRONMENT_URL: ${{ parameters.environmentUrl }}
+              CHECKLY_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_TEST_ENVIRONMENT: ${{ parameters.environment }}
+              CHECKLY_REPO_BRANCH: $(Build.SourceBranchName)
+              CHECKLY_REPO_SHA: $(Build.SourceVersion)
+              CHECKLY_REPO_COMMIT_OWNER: $(Build.RequestedFor)
+              CHECKLY_REPO_COMMIT_MESSAGE: $(Build.SourceVersionMessage)
+
+      - ${{ if eq(parameters.deployChecks, true) }}:
+          - script: npx checkly deploy --force
+            displayName: 'Deploy Checkly checks'
+            workingDirectory: '${{ parameters.checklyWorkingDirectory }}'
+            env:
+              CHECKLY_API_KEY: $(CHECKLY_API_KEY)
+              CHECKLY_ACCOUNT_ID: $(CHECKLY_ACCOUNT_ID)
+              ENVIRONMENT_URL: ${{ parameters.environmentUrl }}
+              CHECKLY_ENVIRONMENT: ${{ parameters.environment }}

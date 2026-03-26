@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "checkly": {
+      "source": "checkly/checkly-cli",
+      "sourceType": "github",
+      "computedHash": "099ede52fe3717cb9e53dcba6c290b8e236982b83a18df2f401985538e8485fc"
+    }
+  }
+}

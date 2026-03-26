@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.*.example
+.auth/
+test-results/
+playwright-report/
+checkly-github-report.md
+*.log

@@ -1,0 +1,19 @@
+{
+  "name": "checkly-baseline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checkly monitoring-as-code baseline",
+  "type": "commonjs",
+  "scripts": {
+    "checkly:test": "npx checkly test",
+    "checkly:deploy": "npx checkly deploy",
+    "checkly:login": "npx checkly login",
+    "pw:test": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "checkly": "latest",
+    "jiti": "^2",
+    "dotenv": "^16.0.0"
+  }
+}
